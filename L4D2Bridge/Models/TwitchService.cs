@@ -15,6 +15,7 @@ using TwitchLib.Api.Helix.Models.Charity.GetCharityCampaignDonations;
 using TwitchLib.Client;
 using TwitchLib.Client.Events;
 using TwitchLib.Client.Models;
+using TwitchLib.EventSub.Core.Models;
 using TwitchLib.EventSub.Core.SubscriptionTypes.Channel;
 
 #pragma warning disable CS1998
@@ -246,6 +247,9 @@ namespace L4D2Bridge.Models
       if (!settings.Events.OnCommand || settings.ChatCommandPercentChance < 1)
         return;
 
+      if (!settings.ChatCommands.Contains(loweredCommand))
+        return;
+
       if (rng.Next(1, 101) > settings.ChatCommandPercentChance)
       {
         if (settings.RespondToCommandInvokes)
@@ -254,7 +258,7 @@ namespace L4D2Bridge.Models
       }
 
       if (settings.RespondToCommandInvokes)
-        await SendMessageToChannel(channel, $"@{args.ChatMessage.Username}'s command has been accepted!");
+        await SendMessageToChannel(channel, $"@{args.ChatMessage.Username} 's command has been accepted!");
 
       PrintMessage($"Command Sent from {channel}: {loweredCommand} by {user}");
       Invoke(new SourceEvent(SourceEventType.ChatCommand)
@@ -446,29 +450,26 @@ namespace L4D2Bridge.Models
               {
                 case EventSubEventType.Cheer:
                   {
-                    if (ev.data is not ChannelBitsUse payloadData)
-                      continue;
-
+                    var payloadData = ((EventSubNotificationPayload<ChannelBitsUse>)ev.data).Event;
                     userName = payloadData.UserLogin;
                     Invoke(new SourceEvent(SourceEventType.Cheer)
                     {
                       Amount = payloadData.Bits,
-                      Name = payloadData.UserLogin,
+                      Name = userName,
                     });
                   }
                 break;
 
                 case EventSubEventType.Redeem:
                   {
-                    if (ev.data is not ChannelPointsCustomRewardRedemption payloadData)
-                      continue;
+                    var payloadData = ((EventSubNotificationPayload<ChannelPointsCustomRewardRedemption>)ev.data).Event;
 
                     userName = payloadData.UserLogin;
                     Invoke(new SourceEvent(SourceEventType.PointRedeem)
                     {
                       RedeemTitle = payloadData.Reward.Title.ToLower(),
                       RedeemID = payloadData.Reward.Id,
-                      Name = payloadData.UserLogin,
+                      Name = userName,
                       Message = payloadData.UserInput
                     });
                   }

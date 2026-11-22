@@ -39,6 +39,9 @@ namespace L4D2Bridge.Settings
     public int CharityPollingInterval { get; set; } = 10;
     public TwitchEvents Events { get; set; } = new TwitchEvents();
 
+    // List of chat commands to respond to
+    public string[] ChatCommands { get; set; } = [];
+
     public override void AddRequiredFields(ref RequiredFieldContainer RequiredFieldObj)
     {
       if (Enabled)
